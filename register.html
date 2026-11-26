@@ -27,7 +27,8 @@
 
             <label>Password</label>
             <input type="password" id="password"
-                   placeholder="Create a password" required>
+                   placeholder="Create a password"
+                   minlength="8" required>
 
             <label>Choose your role</label>
 
@@ -51,41 +52,62 @@
 
     </div>
 
-
     <script>
 
         const registerForm = document.getElementById("registerForm");
 
-        registerForm.addEventListener("submit", function(event) {
+        registerForm.addEventListener("submit", async function(event) {
 
             event.preventDefault();
 
-            const name = document.getElementById("name").value;
-            const email = document.getElementById("email").value;
-            const role = document.getElementById("role").value;
+            const button = registerForm.querySelector("button");
+            button.disabled = true;
 
-            // Store basic demo registration information
             const user = {
-                name: name,
-                email: email,
-                role: role
+                name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                password: document.getElementById("password").value,
+                role: document.getElementById("role").value
             };
 
-            localStorage.setItem("foodRescueUser", JSON.stringify(user));
+            try {
 
-            alert("Registration successful!");
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/register",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(user)
+                    }
+                );
 
-            // Redirect according to the selected role
-            if (role === "restaurant") {
-                window.location.href = "restaurant.html";
-            }
+                const data = await response.json();
 
-            else if (role === "ngo") {
-                window.location.href = "ngo.html";
-            }
+                if (response.ok && data.success) {
 
-            else if (role === "volunteer") {
-                window.location.href = "volunteer.html";
+                    alert("Registration successful! Please log in.");
+
+                    window.location.href =
+                        "login.html?role=" + encodeURIComponent(user.role);
+
+                } else {
+
+                    alert(data.message || "Registration failed.");
+
+                }
+
+            } catch (error) {
+
+                alert("Unable to connect to the server. Make sure the backend is running.");
+
+                console.error(error);
+
+            } finally {
+
+                button.disabled = false;
+
             }
 
         });

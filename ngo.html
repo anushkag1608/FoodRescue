@@ -7,9 +7,8 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-role="ngo">
 
-    <!-- Navigation -->
     <nav class="navbar">
 
         <div class="logo">
@@ -18,13 +17,11 @@
 
         <div class="nav-links">
             <a href="index.html">Home</a>
-            <a href="login.html">Logout</a>
+            <a href="login.html" id="logoutBtn">Logout</a>
         </div>
 
     </nav>
 
-
-    <!-- NGO Dashboard -->
     <section class="dashboard">
 
         <h1>NGO Dashboard</h1>
@@ -34,20 +31,28 @@
             people who need it.
         </p>
 
+        <div class="dashboard-card">
 
-        <!-- Available Food -->
-        <h2>🍱 Available Food</h2>
+            <h2>🍱 Available Food</h2>
 
-        <div id="ngoFoodList" class="food-list">
+            <div id="ngoFoodList" class="food-list">
+                <p>Loading available food...</p>
+            </div>
 
-            <p>No food is currently available.</p>
+        </div>
+
+        <div class="dashboard-card">
+
+            <h2>📦 My Claims</h2>
+
+            <div id="ngoClaimsList" class="food-list">
+                <p>Loading your claims...</p>
+            </div>
 
         </div>
 
     </section>
 
-
-    <!-- JavaScript -->
     <script src="script.js"></script>
 
 </body>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 
@@ -6,7 +7,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body data-role="volunteer">
 
     <nav class="navbar">
 
@@ -16,11 +17,10 @@
 
         <div class="nav-links">
             <a href="index.html">Home</a>
-            <a href="login.html">Logout</a>
+            <a href="login.html" id="logoutBtn">Logout</a>
         </div>
 
     </nav>
-
 
     <section class="dashboard">
 
@@ -30,15 +30,30 @@
             Help collect and deliver surplus food to NGOs.
         </p>
 
+        <div class="dashboard-card">
 
-        <h2>🚚 Available Pickups</h2>
+            <h2>🚚 Available Pickups</h2>
 
-<div id="volunteerPickupList" class="food-list">
-    <p>No pickups are currently available.</p>
-</div>
+            <div id="volunteerPickupList" class="food-list">
+                <p>Loading available pickups...</p>
+            </div>
+
+        </div>
+
+        <div class="dashboard-card">
+
+            <h2>📦 My Pickups</h2>
+
+            <div id="myPickupList" class="food-list">
+                <p>Loading your pickups...</p>
+            </div>
+
+        </div>
 
     </section>
-<script src="script.js"></script>
+
+    <script src="script.js"></script>
+
 </body>
 
 </html>

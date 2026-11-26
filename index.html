@@ -1,15 +1,19 @@
+
 <!DOCTYPE html>
 <html>
 
 <head>
+
     <title>FoodRescue - Reduce Food Waste</title>
 
     <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
 
     <!-- Navigation Bar -->
+
     <nav class="navbar">
 
         <div class="logo">
@@ -17,10 +21,12 @@
         </div>
 
         <div class="nav-links">
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="login.html">Login</a>
+
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#impact">Impact</a>
+            <a href="login.html">Login</a>
 
         </div>
 
@@ -28,6 +34,7 @@
 
 
     <!-- Hero Section -->
+
     <section class="hero" id="home">
 
         <div class="hero-content">
@@ -41,18 +48,18 @@
                 to reduce food waste and feed communities.
             </p>
 
-           <div class="hero-buttons">
+            <div class="hero-buttons">
 
-    <button onclick="window.location.href='login.html?role=restaurant'">
-        Donate Surplus Food
-    </button>
+                <button onclick="window.location.href='login.html?role=restaurant'">
+                    Donate Surplus Food
+                </button>
 
-    <button class="secondary-button"
-            onclick="window.location.href='login.html?role=ngo'">
-        Find Food
-    </button>
+                <button class="secondary-button"
+                        onclick="window.location.href='login.html?role=ngo'">
+                    Find Food
+                </button>
 
-</div>
+            </div>
 
         </div>
 
@@ -60,6 +67,7 @@
 
 
     <!-- How It Works -->
+
     <section class="how-it-works" id="how-it-works">
 
         <h2>How It Works</h2>
@@ -69,14 +77,11 @@
             people who need it.
         </p>
 
-
         <div class="steps">
 
             <div class="step-card">
 
-                <div class="step-icon">
-                    🍱
-                </div>
+                <div class="step-icon">🍱</div>
 
                 <h3>1. Post Surplus Food</h3>
 
@@ -87,28 +92,22 @@
 
             </div>
 
-
             <div class="step-card">
 
-                <div class="step-icon">
-                    🔎
-                </div>
+                <div class="step-icon">🔎</div>
 
                 <h3>2. Find Food</h3>
 
                 <p>
                     NGOs can view available food listings
-                    in their area.
+                    and claim surplus food.
                 </p>
 
             </div>
 
-
             <div class="step-card">
 
-                <div class="step-icon">
-                    🚚
-                </div>
+                <div class="step-icon">🚚</div>
 
                 <h3>3. Pick It Up</h3>
 
@@ -122,69 +121,110 @@
         </div>
 
     </section>
+
+
     <!-- About Section -->
-<section class="about" id="about">
 
-    <h2>About FoodRescue</h2>
+    <section class="about" id="about">
 
-    <p>
-        FoodRescue is a platform designed to reduce food
-        wastage by connecting restaurants with NGOs and
-        volunteers.
+        <h2>About FoodRescue</h2>
 
-        Instead of letting surplus food go to waste,
-        our platform helps redirect it to communities
-        that need it.
+        <p>
+            FoodRescue is a platform designed to reduce food
+            wastage by connecting restaurants with NGOs and
+            volunteers.
 
-        Together, we can make food redistribution
-        easier and build a more sustainable future.
-    </p>
+            Instead of letting surplus food go to waste,
+            our platform helps redirect it to communities
+            that need it.
 
-</section>
+            Together, we can make food redistribution
+            easier and build a more sustainable future.
+        </p>
+
+    </section>
 
 
-    <!-- Impact Section -->
-    <section class="impact">
+    <!-- Dynamic Impact Section -->
+
+    <section class="impact" id="impact">
 
         <h2>Our Impact</h2>
-        <!-- Impact Section -->
-<section class="impact">
 
-    <h2>Our Expected Impact</h2>
+        <p class="section-description">
+            Together, we are reducing food waste
+            and feeding communities.
+        </p>
 
-    <p class="section-description">
-        FoodRescue aims to create a positive impact
-        through food redistribution.
-    </p>
+        <div class="impact-container">
 
-    <div class="impact-container">
+            <div class="impact-card">
 
-        <div class="impact-card">
-            <h3>Less Waste</h3>
-            <p>Reduce the amount of surplus food discarded.</p>
+                <h3>🍱 Meals Redistributed</h3>
+
+                <h2 id="mealsSaved"
+                    style="font-size: 40px; color: #2e7d32;">
+                    —
+                </h2>
+
+                <p>Meal portions from completed donations.</p>
+
+            </div>
+
+            <div class="impact-card">
+
+                <h3>📦 Completed Donations</h3>
+
+                <h2 id="completedDonations"
+                    style="font-size: 40px; color: #2e7d32;">
+                    —
+                </h2>
+
+                <p>Surplus food donations completed.</p>
+
+            </div>
+
+            <div class="impact-card">
+
+                <h3>🚚 Successful Deliveries</h3>
+
+                <h2 id="successfulDeliveries"
+                    style="font-size: 40px; color: #2e7d32;">
+                    —
+                </h2>
+
+                <p>Food deliveries completed by volunteers.</p>
+
+            </div>
+
+            <div class="impact-card">
+
+                <h3>🍴 Contributing Restaurants</h3>
+
+                <h2 id="contributingRestaurants"
+                    style="font-size: 40px; color: #2e7d32;">
+                    —
+                </h2>
+
+                <p>Restaurants with completed donations.</p>
+
+            </div>
+
         </div>
 
-        <div class="impact-card">
-            <h3>More Meals</h3>
-            <p>Help surplus food reach people in need.</p>
-        </div>
+        <p id="impactMessage">
+            Loading impact statistics...
+        </p>
 
-        <div class="impact-card">
-            <h3>Stronger Communities</h3>
-            <p>Connect restaurants, NGOs and volunteers.</p>
-        </div>
-
-    </div>
-
-</section>
-
-        
-
+        <p>
+            Prototype statistics include demonstration records.
+        </p>
 
     </section>
 
 
     <!-- Footer -->
+
     <footer>
 
         <p>
@@ -192,7 +232,67 @@
         </p>
 
     </footer>
-<script src="script.js"></script>
+
+
+    <!-- Impact Metrics JavaScript -->
+
+    <script>
+
+        async function loadImpact() {
+
+            const message = document.getElementById(
+                "impactMessage"
+            );
+
+            try {
+
+                const response = await fetch(
+                    "http://localhost:5000/api/impact",
+                    { cache: "no-store" }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+
+                    throw new Error(
+                        data.message || "Unable to load statistics."
+                    );
+
+                }
+
+                const impact = data.impact;
+
+                document.getElementById("mealsSaved")
+                    .textContent = impact.meals_saved.toLocaleString("en-IN");
+
+                document.getElementById("completedDonations")
+                    .textContent = impact.completed_donations.toLocaleString("en-IN");
+
+                document.getElementById("successfulDeliveries")
+                    .textContent = impact.successful_deliveries.toLocaleString("en-IN");
+
+                document.getElementById("contributingRestaurants")
+                    .textContent = impact.contributing_restaurants.toLocaleString("en-IN");
+
+                message.textContent =
+                    "Statistics updated from the FoodRescue database.";
+
+            } catch (error) {
+
+                console.error(error);
+
+                message.textContent =
+                    "Impact statistics are temporarily unavailable.";
+
+            }
+
+        }
+
+        loadImpact();
+
+    </script>
+
 </body>
 
 </html>

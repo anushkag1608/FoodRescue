@@ -18,6 +18,7 @@
         <form id="loginForm">
 
             <label>Email</label>
+
             <input
                 type="email"
                 id="email"
@@ -26,6 +27,7 @@
             >
 
             <label>Password</label>
+
             <input
                 type="password"
                 id="password"
@@ -55,17 +57,12 @@
 
     </div>
 
-
     <script>
 
-        // Get the login form
         const loginForm = document.getElementById("loginForm");
 
-        // Get the role dropdown
         const roleSelect = document.getElementById("role");
 
-
-        // Check whether a role was selected on the homepage
         const params = new URLSearchParams(window.location.search);
 
         const selectedRole = params.get("role");
@@ -74,24 +71,89 @@
             roleSelect.value = selectedRole;
         }
 
-
-        // Handle login form submission
-        loginForm.addEventListener("submit", function(event) {
+        loginForm.addEventListener("submit", async function(event) {
 
             event.preventDefault();
 
+            const button = loginForm.querySelector("button");
+            button.disabled = true;
+
+            const email = document.getElementById("email").value.trim();
+
+            const password = document.getElementById("password").value;
+
             const role = roleSelect.value;
 
-            if (role === "restaurant") {
-                window.location.href = "restaurant.html";
-            }
+            try {
 
-            else if (role === "ngo") {
-                window.location.href = "ngo.html";
-            }
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/login",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
 
-            else if (role === "volunteer") {
-                window.location.href = "volunteer.html";
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+
+                    alert(data.message || "Login failed.");
+
+                    return;
+
+                }
+
+                if (data.user.role !== role) {
+
+                    alert("The selected role does not match your registered role.");
+
+                    return;
+
+                }
+
+                sessionStorage.setItem(
+                    "foodRescueToken",
+                    data.token
+                );
+
+                sessionStorage.setItem(
+                    "foodRescueUser",
+                    JSON.stringify(data.user)
+                );
+
+                alert("Login successful!");
+
+                if (data.user.role === "restaurant") {
+
+                    window.location.href = "restaurant.html";
+
+                } else if (data.user.role === "ngo") {
+
+                    window.location.href = "ngo.html";
+
+                } else if (data.user.role === "volunteer") {
+
+                    window.location.href = "volunteer.html";
+
+                }
+
+            } catch (error) {
+
+                alert("Unable to connect to the server. Make sure the backend is running.");
+
+                console.error(error);
+
+            } finally {
+
+                button.disabled = false;
+
             }
 
         });

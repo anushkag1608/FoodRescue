@@ -1,317 +1,642 @@
 
 // ==========================================
-// 1. GET HTML ELEMENTS
+// 1. BACKEND API AND SESSION
 // ==========================================
 
-// Restaurant dashboard elements
-const foodForm = document.getElementById("foodForm");
-const foodList = document.getElementById("foodList");
+const API_URL = "http://localhost:5000/api";
 
-// NGO dashboard element
-const ngoFoodList = document.getElementById("ngoFoodList");
-const volunteerPickupList = document.getElementById("volunteerPickupList");
+const token = sessionStorage.getItem("foodRescueToken");
+
+let user = null;
+
+try {
+    user = JSON.parse(
+        sessionStorage.getItem("foodRescueUser")
+    );
+} catch (error) {
+    user = null;
+}
+
+const requiredRole = document.body.dataset.role;
 
 
 // ==========================================
-// 2. GET SAVED FOOD LISTINGS
+// 2. LOGOUT AND SESSION PROTECTION
 // ==========================================
 
-let foodListings = JSON.parse(
-    localStorage.getItem("foodListings")
-) || [];
+function logout() {
+    sessionStorage.removeItem("foodRescueToken");
+    sessionStorage.removeItem("foodRescueUser");
+    localStorage.removeItem("foodRescueUser");
 
+    window.location.replace("login.html");
+}
 
-// Give older food listings an ID and a status
-foodListings.forEach(function(food) {
-
-    if (!food.id) {
-        food.id = Date.now() + Math.random();
+function sessionIsValid() {
+    if (!token || !user) {
+        return false;
     }
 
-    if (!food.status) {
-        food.status = "available";
+    if (sessionStorage.getItem("foodRescueToken") !== token) {
+        return false;
     }
 
-});
+    try {
+        const encoded = token.split(".")[1];
+
+        const payload = JSON.parse(
+            atob(
+                encoded.replace(/-/g, "+")
+                       .replace(/_/g, "/")
+            )
+        );
+
+        return payload.exp * 1000 > Date.now();
+
+    } catch (error) {
+        return false;
+    }
+}
+
+function protectDashboard() {
+    if (!sessionIsValid()) {
+        logout();
+        return false;
+    }
+
+    if (user.role !== requiredRole) {
+        alert("You cannot access this dashboard.");
+
+        const dashboards = {
+            restaurant: "restaurant.html",
+            ngo: "ngo.html",
+            volunteer: "volunteer.html"
+        };
+
+        if (dashboards[user.role]) {
+            window.location.replace(dashboards[user.role]);
+        } else {
+            logout();
+        }
+
+        return false;
+    }
+
+    return true;
+}
 
 
-// Save the updated listings
-function saveFoodListings() {
+// ==========================================
+// 3. API REQUEST FUNCTION
+// ==========================================
 
-    localStorage.setItem(
-        "foodListings",
-        JSON.stringify(foodListings)
+async function apiRequest(endpoint, method = "GET", body) {
+    const options = {
+        method: method,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        }
+    };
+
+    if (body !== undefined) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(
+        API_URL + endpoint,
+        options
     );
 
+    if (response.status === 401) {
+        alert("Your session has expired. Please log in again.");
+        logout();
+        throw new Error("Session expired.");
+    }
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false) {
+        throw new Error(
+            data.message || "Something went wrong."
+        );
+    }
+
+    return data;
 }
 
 
 // ==========================================
-// 3. CREATE A FOOD CARD
+// 4. COMMON DISPLAY FUNCTIONS
 // ==========================================
 
-function displayFood(food, container) {
+function showMessage(container, message) {
+    container.innerHTML = "";
 
-    const foodCard = document.createElement("div");
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
 
-    foodCard.className = "food-card";
+    container.appendChild(paragraph);
+}
 
+function addText(container, text, tag = "p") {
+    const element = document.createElement(tag);
+    element.textContent = text;
 
-    const heading = document.createElement("h3");
-    heading.textContent = food.name;
+    container.appendChild(element);
+}
 
-
-    const quantity = document.createElement("p");
-    quantity.textContent = "Meals: " + food.quantity;
-
-
-    const time = document.createElement("p");
-    time.textContent = "Available until: " + food.time;
-
-
-    const location = document.createElement("p");
-    location.textContent = "Location: " + food.location;
-
-
-    const description = document.createElement("p");
-    description.textContent = food.description;
-
-
-    foodCard.appendChild(heading);
-    foodCard.appendChild(quantity);
-    foodCard.appendChild(time);
-    foodCard.appendChild(location);
-    foodCard.appendChild(description);
-
-
-    // Show the status on the Restaurant Dashboard
-    if (container.id === "foodList") {
-
-        const status = document.createElement("p");
-        status.textContent = "Status: " + food.status;
-
-        foodCard.appendChild(status);
-
+function formatDate(value) {
+    if (!value) {
+        return "Not specified";
     }
 
+    const date = new Date(value);
 
-    // Add Claim Food button on the NGO Dashboard
-    if (
-        container.id === "ngoFoodList" &&
-        food.status === "available"
-    ) {
-
-        const claimButton = document.createElement("button");
-
-        claimButton.textContent = "Claim Food";
-
-
-        claimButton.addEventListener("click", function() {
-
-            // Change the food status
-            food.status = "claimed";
-
-            // Save the updated information
-            saveFoodListings();
-
-            // Refresh the NGO food list
-            renderNGOFood();
-
-            alert("Food claimed successfully!");
-
-        });
-
-
-        foodCard.appendChild(claimButton);
-
+    if (isNaN(date.getTime())) {
+        return value;
     }
 
-// Add Confirm Pickup button on Volunteer Dashboard
-if (
-    container.id === "volunteerPickupList" &&
-    food.status === "claimed"
-) {
+    return date.toLocaleString("en-IN");
+}
 
-    const pickupButton = document.createElement("button");
+function createFoodCard(food) {
+    const card = document.createElement("div");
+    card.className = "food-card";
 
-    pickupButton.textContent = "Confirm Pickup";
+    addText(
+        card,
+        food.food_name || "Food Donation",
+        "h3"
+    );
 
-    pickupButton.addEventListener("click", function() {
+    addText(card, "Meals: " + food.quantity);
 
-        food.status = "collected";
+    addText(
+        card,
+        "Available until: " + formatDate(food.expiry_time)
+    );
 
-        saveFoodListings();
+    addText(
+        card,
+        "Location: " + food.pickup_location
+    );
 
-        renderVolunteerPickups();
+    if (food.description) {
+        addText(card, food.description);
+    }
 
-        alert("Food collection confirmed!");
+    if (food.restaurant_name) {
+        addText(
+            card,
+            "Restaurant: " + food.restaurant_name
+        );
+    }
 
+    if (food.ngo_name) {
+        addText(card, "NGO: " + food.ngo_name);
+    }
+
+    return card;
+}
+
+function addActionButton(card, label, action) {
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+
+    button.addEventListener("click", async function() {
+        button.disabled = true;
+
+        try {
+            await action();
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
+        }
     });
 
-    foodCard.appendChild(pickupButton);
-
-}
-    container.appendChild(foodCard);
-
+    card.appendChild(button);
 }
 
 
 // ==========================================
-// 4. DISPLAY RESTAURANT FOOD LISTINGS
+// 5. PICKUP NAVIGATION
 // ==========================================
 
-function renderRestaurantFood() {
+function addDirectionsButton(card, location) {
+    if (!location || !location.trim()) {
+        return;
+    }
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = "📍 Get Directions";
+
+    button.style.backgroundColor = "#1976D2";
+    button.style.color = "white";
+    button.style.marginTop = "10px";
+    button.style.marginBottom = "10px";
+
+    button.addEventListener("click", function() {
+        const mapsURL =
+            "https://www.google.com/maps/dir/?api=1" +
+            "&destination=" +
+            encodeURIComponent(location);
+
+        window.open(
+            mapsURL,
+            "_blank",
+            "noopener,noreferrer"
+        );
+    });
+
+    card.appendChild(button);
+}
+
+
+// ==========================================
+// 6. RESTAURANT DASHBOARD
+// ==========================================
+
+async function renderRestaurantFood() {
+    const foodList = document.getElementById("foodList");
 
     if (!foodList) {
         return;
     }
 
-    foodList.innerHTML = "";
+    try {
+        const data = await apiRequest("/food/my-listings");
 
-    if (foodListings.length === 0) {
+        foodList.innerHTML = "";
 
-        foodList.innerHTML = "<p>You haven't posted any food yet.</p>";
+        if (data.listings.length === 0) {
+            showMessage(
+                foodList,
+                "You haven't posted any food yet."
+            );
+            return;
+        }
 
-        return;
+        data.listings.forEach(function(food) {
+            const card = createFoodCard(food);
 
+            addText(card, "Status: " + food.status);
+
+            foodList.appendChild(card);
+        });
+
+    } catch (error) {
+        showMessage(foodList, error.message);
     }
-
-    foodListings.forEach(function(food) {
-
-        displayFood(food, foodList);
-
-    });
-
 }
 
+function setupRestaurantForm() {
+    const foodForm = document.getElementById("foodForm");
 
-// ==========================================
-// 5. DISPLAY AVAILABLE FOOD FOR NGOs
-// ==========================================
-
-function renderNGOFood() {
-
-    if (!ngoFoodList) {
+    if (!foodForm) {
         return;
     }
 
-    ngoFoodList.innerHTML = "";
-
-    const availableFood = foodListings.filter(function(food) {
-
-        return food.status === "available";
-
-    });
-
-
-    if (availableFood.length === 0) {
-
-        ngoFoodList.innerHTML = "<p>No food is currently available.</p>";
-
-        return;
-
-    } 
-
-
-    availableFood.forEach(function(food) {
-
-        displayFood(food, ngoFoodList);
-
-    });
-
-}
-// DISPLAY CLAIMED FOOD FOR VOLUNTEERS
-
-function renderVolunteerPickups() {
-
-    if (!volunteerPickupList) {
-        return;
-    }
-
-    volunteerPickupList.innerHTML = "";
-
-    const claimedFood = foodListings.filter(function(food) {
-
-        return food.status === "claimed";
-
-    });
-
-    if (claimedFood.length === 0) {
-
-        volunteerPickupList.innerHTML =
-            "<p>No pickups are currently available.</p>";
-
-        return;
-
-    }
-
-    claimedFood.forEach(function(food) {
-
-        displayFood(food, volunteerPickupList);
-
-    });
-
-}
-
-
-// ==========================================
-// 6. DISPLAY FOOD WHEN PAGE OPENS
-// ==========================================
-
-renderRestaurantFood();
-renderNGOFood();
-renderVolunteerPickups();
-
-
-// ==========================================
-// 7. HANDLE RESTAURANT FORM SUBMISSION
-// ==========================================
-
-if (foodForm) {
-
-    foodForm.addEventListener("submit", function(event) {
-
+    foodForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
+        const button = foodForm.querySelector("button");
+        button.disabled = true;
+
+        const expiry = new Date(
+            document.getElementById("availableUntil").value
+        );
+
+        if (
+            isNaN(expiry.getTime()) ||
+            expiry.getTime() <= Date.now()
+        ) {
+            alert("Please select a future expiry date and time.");
+            button.disabled = false;
+            return;
+        }
 
         const food = {
+            food_name:
+                document.getElementById("foodName").value.trim(),
 
-            id: Date.now() + Math.random(),
+            quantity:
+                Number(document.getElementById("quantity").value),
 
-            name: document.getElementById("foodName").value,
+            expiry_time:
+                expiry.toISOString(),
 
-            quantity: document.getElementById("quantity").value,
+            pickup_location:
+                document.getElementById("location").value.trim(),
 
-            time: document.getElementById("availableUntil").value,
-
-            location: document.getElementById("location").value,
-
-            description: document.getElementById("description").value,
-
-            status: "available"
-
+            description:
+                document.getElementById("description").value.trim()
         };
 
+        try {
+            await apiRequest("/food", "POST", food);
 
-        // Add the new food to the array
-        foodListings.push(food);
+            alert("Food posted successfully!");
 
+            foodForm.reset();
 
-        // Save the array
-        saveFoodListings();
+            await renderRestaurantFood();
 
-
-        // Update the restaurant dashboard
-        renderRestaurantFood();
-
-
-        // Clear the form
-        foodForm.reset();
-
-
-        alert("Food posted successfully!");
-
+        } catch (error) {
+            alert(error.message);
+        } finally {
+            button.disabled = false;
+        }
     });
-
 }
 
+
+// ==========================================
+// 7. NGO DASHBOARD - AVAILABLE FOOD
+// ==========================================
+
+async function renderNGOFood() {
+    const container = document.getElementById("ngoFoodList");
+
+    if (!container) {
+        return;
+    }
+
+    try {
+        const data = await apiRequest("/food");
+
+        container.innerHTML = "";
+
+        if (data.listings.length === 0) {
+            showMessage(
+                container,
+                "No food is currently available."
+            );
+            return;
+        }
+
+        data.listings.forEach(function(food) {
+            const card = createFoodCard(food);
+
+            addActionButton(
+                card,
+                "Claim Food",
+                async function() {
+                    await apiRequest(
+                        "/claims/" + food.food_id,
+                        "POST"
+                    );
+
+                    alert("Food claimed successfully!");
+
+                    await renderNGOFood();
+                    await renderNGOClaims();
+                }
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        showMessage(container, error.message);
+    }
+}
+
+
+// ==========================================
+// 8. NGO DASHBOARD - MY CLAIMS
+// ==========================================
+
+async function renderNGOClaims() {
+    const container = document.getElementById("ngoClaimsList");
+
+    if (!container) {
+        return;
+    }
+
+    try {
+        const data = await apiRequest("/claims/my-claims");
+
+        container.innerHTML = "";
+
+        if (data.claims.length === 0) {
+            showMessage(
+                container,
+                "You haven't claimed any food yet."
+            );
+            return;
+        }
+
+        data.claims.forEach(function(food) {
+            const card = createFoodCard(food);
+
+            addText(
+                card,
+                "Claim status: " + food.claim_status
+            );
+
+            addText(
+                card,
+                "Food status: " + food.food_status
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        showMessage(container, error.message);
+    }
+}
+
+
+// ==========================================
+// 9. VOLUNTEER - AVAILABLE PICKUPS
+// ==========================================
+
+async function renderVolunteerPickups() {
+    const container = document.getElementById(
+        "volunteerPickupList"
+    );
+
+    if (!container) {
+        return;
+    }
+
+    try {
+        const data = await apiRequest("/pickups/available");
+
+        container.innerHTML = "";
+
+        if (data.pickups.length === 0) {
+            showMessage(
+                container,
+                "No pickups are currently available."
+            );
+            return;
+        }
+
+        data.pickups.forEach(function(food) {
+            const card = createFoodCard(food);
+
+            addActionButton(
+                card,
+                "Accept Pickup",
+                async function() {
+                    await apiRequest(
+                        "/pickups/accept/" + food.claim_id,
+                        "POST"
+                    );
+
+                    alert("Pickup accepted successfully!");
+
+                    await renderVolunteerPickups();
+                    await renderMyPickups();
+                }
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        showMessage(container, error.message);
+    }
+}
+
+
+// ==========================================
+// 10. VOLUNTEER - MY PICKUPS
+// ==========================================
+
+async function renderMyPickups() {
+    const container = document.getElementById("myPickupList");
+
+    if (!container) {
+        return;
+    }
+
+    try {
+        const data = await apiRequest("/pickups/my-pickups");
+
+        container.innerHTML = "";
+
+        if (data.pickups.length === 0) {
+            showMessage(
+                container,
+                "You haven't accepted any pickups yet."
+            );
+            return;
+        }
+
+        data.pickups.forEach(function(food) {
+            const card = createFoodCard(food);
+
+            addText(
+                card,
+                "Pickup status: " + food.pickup_status
+            );
+
+            if (food.pickup_status === "pending") {
+
+                addDirectionsButton(
+                    card,
+                    food.pickup_location
+                );
+
+                addActionButton(
+                    card,
+                    "Confirm Pickup",
+                    async function() {
+                        await apiRequest(
+                            "/pickups/" +
+                            food.pickup_id +
+                            "/status",
+                            "PATCH",
+                            { status: "picked_up" }
+                        );
+
+                        alert("Food collection confirmed!");
+
+                        await renderMyPickups();
+                    }
+                );
+            }
+
+            if (food.pickup_status === "picked_up") {
+                addActionButton(
+                    card,
+                    "Confirm Delivery",
+                    async function() {
+                        await apiRequest(
+                            "/pickups/" +
+                            food.pickup_id +
+                            "/status",
+                            "PATCH",
+                            { status: "delivered" }
+                        );
+
+                        alert("Food delivered successfully!");
+
+                        await renderMyPickups();
+                    }
+                );
+            }
+
+            if (food.pickup_status === "delivered") {
+                addText(card, "✅ Delivery completed");
+            }
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        showMessage(container, error.message);
+    }
+}
+
+
+// ==========================================
+// 11. INITIALISE DASHBOARD
+// ==========================================
+
+function initialiseDashboard() {
+    if (!requiredRole) {
+        return;
+    }
+
+    if (!protectDashboard()) {
+        return;
+    }
+
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", function(event) {
+            event.preventDefault();
+            logout();
+        });
+    }
+
+    window.addEventListener("pageshow", protectDashboard);
+
+    if (requiredRole === "restaurant") {
+        setupRestaurantForm();
+        renderRestaurantFood();
+    }
+
+    if (requiredRole === "ngo") {
+        renderNGOFood();
+        renderNGOClaims();
+    }
+
+    if (requiredRole === "volunteer") {
+        renderVolunteerPickups();
+        renderMyPickups();
+    }
+}
+
+initialiseDashboard();
