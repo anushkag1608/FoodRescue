@@ -3,7 +3,7 @@
 // 1. BACKEND API AND SESSION
 // ==========================================
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://foodrescue-vl2q.onrender.com/api";
 
 const token = sessionStorage.getItem("foodRescueToken");
 
