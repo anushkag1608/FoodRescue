@@ -71,6 +71,9 @@ function displayFood(food, container) {
 
     const location = document.createElement("p");
     location.textContent = "Location: " + food.location;
+    
+    const category = document.createElement("p");
+    category.textContent = "Category: " + (food.category || "Not specified");
 
 
     const description = document.createElement("p");
@@ -82,6 +85,7 @@ function displayFood(food, container) {
     foodCard.appendChild(time);
     foodCard.appendChild(location);
     foodCard.appendChild(description);
+    foodCard.appendChild(category);
 
 
     // Show the status on the Restaurant Dashboard
@@ -286,6 +290,8 @@ if (foodForm) {
 
             location: document.getElementById("location").value,
 
+            category: document.getElementById("category").value,
+
             description: document.getElementById("description").value,
 
             status: "available"
@@ -310,6 +316,62 @@ if (foodForm) {
 
 
         alert("Food posted successfully!");
+
+    });
+
+}
+
+// ==========================================
+// 8. AI FOOD PHOTO RECOGNITION
+// ==========================================
+
+const photoInput = document.getElementById("foodPhoto");
+
+if (photoInput) {
+
+    photoInput.addEventListener("change", async function () {
+
+        const file = photoInput.files[0];
+        if (!file) return;
+
+        const status = document.getElementById("aiStatus");
+        status.textContent = "Analyzing photo...";
+
+        // Convert the image to base64 text
+        const base64 = await new Promise(function (resolve) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                resolve(reader.result.split(",")[1]);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        try {
+            const res = await fetch("/api/analyze-image", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: base64, mediaType: file.type })
+            });
+
+            const data = await res.json();
+
+            if (!data.name) {
+                status.textContent =
+                    "Couldn't recognize the food. Please fill in the details yourself.";
+                return;
+            }
+
+            // Pre-fill the form; the restaurant can still edit everything
+            document.getElementById("foodName").value = data.name;
+            document.getElementById("category").value = data.category;
+
+            status.textContent =
+                "AI suggests: " + data.name + " (" + data.category +
+                "). Please check and correct if needed.";
+
+        } catch (err) {
+            status.textContent = "Network error. Please fill in the details yourself.";
+        }
 
     });
 
