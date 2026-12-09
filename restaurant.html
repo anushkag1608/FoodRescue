@@ -41,6 +41,21 @@
             </p>
 
             <form id="foodForm">
+                <label for="foodPhoto">
+    Food Photo (Optional — AI Recognition)
+</label>
+
+<input
+    type="file"
+    id="foodPhoto"
+    accept="image/jpeg,image/png,image/webp"
+>
+
+<button type="button" id="analyzeFoodBtn">
+    ✨ Identify Food with AI
+</button>
+
+<p id="aiStatus" aria-live="polite"></p>
 
                 <label>Food Name</label>
 
@@ -60,6 +75,20 @@
                     min="1"
                     required
                 >
+                <label for="category">Food Category</label>
+
+<select id="category">
+    <option value="">Select category</option>
+    <option value="Cooked meal">Cooked meal</option>
+    <option value="Bakery">Bakery</option>
+    <option value="Fruits &amp; vegetables">
+        Fruits &amp; vegetables
+    </option>
+    <option value="Dairy">Dairy</option>
+    <option value="Snacks">Snacks</option>
+    <option value="Beverages">Beverages</option>
+    <option value="Other">Other</option>
+</select>
 
                 <label>Available Until</label>
 
@@ -142,7 +171,8 @@
 </div>
 
 <script src="chatbot.js"></script>
-
+    
+<script src="food-ai.js"></script>
 </body>
 
 </html>
