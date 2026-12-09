@@ -45,7 +45,9 @@
             </p>
 
             <form id="foodForm">
-
+                <label>Food Photo (optional, AI will suggest name and category)</label>
+<input type="file" id="foodPhoto" accept="image/*">
+<p id="aiStatus"></p>
                 <label>Food Name</label>
                 <input
                     type="text"
@@ -62,6 +64,17 @@
                     min="1"
                     required
                 >
+                <label>Category</label>
+<select id="category" required>
+    <option value="">Select category</option>
+    <option value="Cooked meal">Cooked meal</option>
+    <option value="Bakery">Bakery</option>
+    <option value="Fruits &amp; vegetables">Fruits &amp; vegetables</option>
+    <option value="Dairy">Dairy</option>
+    <option value="Snacks">Snacks</option>
+    <option value="Beverages">Beverages</option>
+    <option value="Other">Other</option>
+</select>
 
                 <label>Available Until</label>
                 <input
@@ -109,6 +122,18 @@
 
     </section>
 
+<button id="chatToggle" class="chat-toggle">💬</button>
+
+<div id="chatBox" class="chat-box">
+    <div class="chat-header">FoodRescue Assistant</div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <form id="chatForm" class="chat-form">
+        <input type="text" id="chatInput" placeholder="Type your question..." autocomplete="off">
+        <button type="submit">Send</button>
+    </form>
+</div>
+
+<script src="chatbot.js"></script>
 
     <!-- JavaScript File -->
     <script src="script.js"></script>
