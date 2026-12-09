@@ -5,6 +5,7 @@
 <head>
     <title>FoodRescue - Restaurant Dashboard</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="chatbot.css">
 </head>
 
 <body data-role="restaurant">
@@ -106,6 +107,41 @@
     </section>
 
     <script src="script.js"></script>
+    <!-- FoodRescue AI Chatbot -->
+
+<button id="chatToggle" type="button">
+    🤖 Ask RescueBot
+</button>
+
+<div id="chatBox">
+
+    <div class="chat-header">
+        <h3>🌿 RescueBot</h3>
+        <p>FoodRescue AI Assistant</p>
+    </div>
+
+    <div id="chatMessages" aria-live="polite"></div>
+
+    <form id="chatForm">
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask me anything..."
+            aria-label="Chat message"
+            autocomplete="off"
+            required
+        >
+
+        <button type="submit">Send</button>
+    </form>
+
+    <p class="chat-disclaimer">
+        AI may make mistakes. Do not share personal information.
+    </p>
+
+</div>
+
+<script src="chatbot.js"></script>
 
 </body>
 
