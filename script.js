@@ -3,7 +3,7 @@
 // 1. BACKEND API AND SESSION
 // ==========================================
 
-const API_URL = "https://foodrescue-vl2q.onrender.com/api";
+const API_URL = window.FOODRESCUE_API_BASE;
 
 const token = sessionStorage.getItem("foodRescueToken");
 
@@ -305,7 +305,7 @@ function setupRestaurantForm() {
     foodForm.addEventListener("submit", async function(event) {
         event.preventDefault();
 
-        const button = foodForm.querySelector("button");
+        const button = foodForm.querySelector('button[type="submit"]');
         button.disabled = true;
 
         const expiry = new Date(
@@ -335,7 +335,7 @@ function setupRestaurantForm() {
                 document.getElementById("location").value.trim(),
 
             description:
-                document.getElementById("description").value.trim()
+                [document.getElementById("category")?.value ? "Category: " + document.getElementById("category").value : "", document.getElementById("description").value.trim()].filter(Boolean).join("\n")
         };
 
         try {

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FoodRescue · AI Impact Analytics</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="analytics.css">
+  <script src="api-config.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <a class="logo" href="index.html" style="text-decoration:none">🍃 FoodRescue</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="login.html" id="backDashboard">Dashboard</a>
+      <a href="login.html" id="analyticsLogout">Logout</a>
+    </div>
+  </nav>
+  <main class="analytics">
+    <div class="analytics-intro">
+      <div><p class="analytics-kicker">FoodRescue impact</p><h1>AI Impact Analytics</h1>
+      <p>Explore donation activity, completed deliveries and meal portions from the FoodRescue database.</p></div>
+      <button type="button" id="refreshAnalytics" class="secondary-button">↻ Refresh data</button>
+    </div>
+    <div id="analyticsStatus" role="status" class="analytics-status">Loading analytics…</div>
+    <section class="metric-grid" aria-label="Impact summary">
+      <article class="metric"><span>Meals redistributed</span><strong id="totalMeals">—</strong><small>Completed listings</small></article>
+      <article class="metric"><span>Donations posted</span><strong id="totalPosted">—</strong><small>In the selected period</small></article>
+      <article class="metric"><span>Completed donations</span><strong id="totalComplete">—</strong><small>Delivered as of today</small></article>
+      <article class="metric"><span>Completion rate</span><strong id="totalRate">—</strong><small>Completed ÷ posted</small></article>
+    </section>
+    <section class="analytics-card ask-card">
+      <h2>✦ Ask for a chart</h2>
+      <p>Describe the data you want to see. The intent model selects a supported chart and time range.</p>
+      <form id="chartPromptForm">
+        <input id="chartPrompt" aria-label="Describe a chart" placeholder="Show me meals saved over the last 30 days" maxlength="300" required>
+        <button type="submit">Generate Chart</button>
+      </form>
+      <div class="example-prompts">
+        <button type="button" data-prompt="show donation trend for the last 30 days">Donation trend</button>
+        <button type="button" data-prompt="show meal portions over the last 14 days">Meals over time</button>
+        <button type="button" data-prompt="show status breakdown">Status breakdown</button>
+        <button type="button" data-prompt="forecast future donations">Donation forecast</button>
+      </div>
+      <p id="promptStatus" role="status"></p>
+    </section>
+    <section class="analytics-card">
+      <div class="chart-heading"><div><h2 id="chartTitle">Donation activity</h2><p id="chartSubtitle">Posted and completed donations by posting date.</p></div>
+        <div class="chart-controls">
+          <label for="chartPeriod">Period<select id="chartPeriod"><option value="7">7 days</option><option value="14">14 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></label>
+          <label for="chartMetric">Metric<select id="chartMetric"><option value="donations">Donations</option><option value="meals">Meals redistributed</option><option value="status">Status breakdown</option><option value="forecast">Forecast</option></select></label>
+        </div>
+      </div>
+      <div id="chartLegend" class="chart-legend"></div>
+      <div id="chartArea">
+        <canvas id="impactChart" role="img" aria-label="Donation activity chart; exact data appears below"></canvas>
+        <div id="statusBars" hidden></div>
+        <p id="chartEmpty" hidden></p>
+      </div>
+      <details class="chart-table"><summary>View exact chart data</summary><div id="tableWrap"></div></details>
+    </section>
+    <section class="analytics-card insights-card">
+      <h2>✦ AI insights</h2>
+      <p id="insightLabel">Patterns and model-based estimates drawn from the selected records.</p>
+      <ul id="insightList"><li>Loading insights…</li></ul>
+      <div class="forecast-note" id="forecastNote"></div>
+    </section>
+    <p class="analytics-footnote">Dates group donations by the date they were posted, not the date they were delivered. Outcomes reflect their current status in the database. The current day may be incomplete. Prototype data may include demonstration records. Predictions are estimates, not guarantees.</p>
+  </main>
+  <footer>© 2026 FoodRescue | Reducing Food Waste, Feeding Communities</footer>
+  <script src="analytics.js"></script>
+</body>
+</html>
