@@ -3,6 +3,9 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="api-config.js"></script>
     <title>FoodRescue - Register</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -73,7 +76,7 @@
             try {
 
                 const response = await fetch(
-                    "https://foodrescue-vl2q.onrender.com/api/auth/register",
+                    window.FOODRESCUE_API_BASE + "/auth/register",
                     {
                         method: "POST",
                         headers: {

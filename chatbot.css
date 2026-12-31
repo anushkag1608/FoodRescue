@@ -123,3 +123,10 @@
     padding: 8px;
     margin: 0;
 }
+
+#chatBox { max-height:calc(100dvh - 108px); }
+#chatMessages { min-height:100px; flex:1 1 300px; }
+.chat-prompts { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; background:#fff; }
+.chat-prompts button { background:#e7efe5; color:#21462e; font-size:12px; padding:6px 9px; margin:0; }
+#chatForm button { margin:0; }
+@media(max-width:480px){#chatToggle{right:12px;bottom:12px;}#chatBox{right:12px;bottom:70px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 82px);}}

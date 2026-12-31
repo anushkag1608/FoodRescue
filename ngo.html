@@ -3,6 +3,9 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="api-config.js"></script>
     <title>FoodRescue - NGO Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="chatbot.css">
@@ -18,6 +21,7 @@
 
         <div class="nav-links">
             <a href="index.html">Home</a>
+            <a href="analytics.html">AI Analytics</a>
             <a href="login.html" id="logoutBtn">Logout</a>
         </div>
 
@@ -57,7 +61,7 @@
     <script src="script.js"></script>
     <!-- FoodRescue AI Chatbot -->
 
-<button id="chatToggle" type="button">
+<button id="chatToggle" type="button" aria-controls="chatBox" aria-expanded="false">
     🤖 Ask RescueBot
 </button>
 
@@ -65,10 +69,16 @@
 
     <div class="chat-header">
         <h3>🌿 RescueBot</h3>
-        <p>FoodRescue AI Assistant</p>
+        <p>FoodRescue AI · platform guide</p>
     </div>
 
-    <div id="chatMessages" aria-live="polite"></div>
+    <div id="chatMessages" role="log" aria-live="polite"></div>
+    <div class="chat-prompts" aria-label="Suggested questions">
+        <button type="button" data-question="How do I donate food?">Donate</button>
+        <button type="button" data-question="How can NGOs claim food?">Claim</button>
+        <button type="button" data-question="How do I confirm delivery?">Deliver</button>
+        <button type="button" data-question="Where are impact analytics?">Analytics</button>
+    </div>
 
     <form id="chatForm">
         <input

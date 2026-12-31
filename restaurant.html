@@ -3,6 +3,9 @@
 <html>
 
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="api-config.js"></script>
     <title>FoodRescue - Restaurant Dashboard</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="chatbot.css">
@@ -18,6 +21,7 @@
 
         <div class="nav-links">
             <a href="index.html">Home</a>
+            <a href="analytics.html">AI Analytics</a>
             <a href="login.html" id="logoutBtn">Logout</a>
         </div>
 
@@ -41,21 +45,21 @@
             </p>
 
             <form id="foodForm">
-                <label for="foodPhoto">
-    Food Photo (Optional — AI Recognition)
-</label>
-
-<input
-    type="file"
-    id="foodPhoto"
-    accept="image/jpeg,image/png,image/webp"
->
-
-<button type="button" id="analyzeFoodBtn">
-    ✨ Identify Food with AI
-</button>
-
-<p id="aiStatus" aria-live="polite"></p>
+                <div class="vision-panel">
+                    <div class="vision-heading">
+                        <span aria-hidden="true">✦</span>
+                        <div><strong>Identify food with AI</strong><p>Photo recognition runs on your device. First use downloads the model (about 154 MB).</p></div>
+                    </div>
+                    <label for="foodPhoto">Choose a food photo (optional)</label>
+                    <input type="file" id="foodPhoto" accept="image/jpeg,image/png,image/webp">
+                    <label class="camera-button" for="foodCamera">📷 Take a photo</label>
+                    <input type="file" id="foodCamera" class="visually-hidden" accept="image/*" capture="environment">
+                    <img id="foodPreview" alt="Selected food photo" hidden>
+                    <button type="button" id="analyzeFoodBtn">Identify Food with AI</button>
+                    <p id="aiStatus" role="status" aria-live="polite">Select or take a photo to begin.</p>
+                    <div id="foodPredictions" class="food-predictions"></div>
+                    <p class="vision-note">Suggestions may be wrong. Always verify the name and category. AI cannot determine safety, ingredients or allergens.</p>
+                </div>
 
                 <label>Food Name</label>
 
@@ -75,7 +79,7 @@
                     min="1"
                     required
                 >
-                <label for="category">Food Category</label>
+                <label for="category">Food Category (included in description)</label>
 
 <select id="category">
     <option value="">Select category</option>
@@ -138,7 +142,7 @@
     <script src="script.js"></script>
     <!-- FoodRescue AI Chatbot -->
 
-<button id="chatToggle" type="button">
+<button id="chatToggle" type="button" aria-controls="chatBox" aria-expanded="false">
     🤖 Ask RescueBot
 </button>
 
@@ -146,10 +150,16 @@
 
     <div class="chat-header">
         <h3>🌿 RescueBot</h3>
-        <p>FoodRescue AI Assistant</p>
+        <p>FoodRescue AI · platform guide</p>
     </div>
 
-    <div id="chatMessages" aria-live="polite"></div>
+    <div id="chatMessages" role="log" aria-live="polite"></div>
+    <div class="chat-prompts" aria-label="Suggested questions">
+        <button type="button" data-question="How do I donate food?">Donate</button>
+        <button type="button" data-question="How can NGOs claim food?">Claim</button>
+        <button type="button" data-question="How do I confirm delivery?">Deliver</button>
+        <button type="button" data-question="Where are impact analytics?">Analytics</button>
+    </div>
 
     <form id="chatForm">
         <input
@@ -172,7 +182,7 @@
 
 <script src="chatbot.js"></script>
     
-<script src="food-ai.js"></script>
+<script type="module" src="food-ai.js"></script>
 </body>
 
 </html>

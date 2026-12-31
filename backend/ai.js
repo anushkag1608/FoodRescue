@@ -1,204 +1,54 @@
 const express = require("express");
 const { rateLimit } = require("express-rate-limit");
 const { authenticate, authorize } = require("./middleware");
+const { getAnalytics } = require("./analytics-data");
 
-const router = express.Router();
-
-const aiLimiter = rateLimit({
-    windowMs: 60 * 1000,
-    limit: 10,
-    standardHeaders: "draft-8",
-    legacyHeaders: false,
-    message: {
-        message: "Too many AI requests. Try again in a minute."
-    }
-});
-
-router.use(authenticate);
-router.use(aiLimiter);
-
-// AI service connection
-
-async function callAI(messages) {
-
-    if (!process.env.AI_API_URL ||
-        !process.env.AI_API_KEY ||
-        !process.env.AI_MODEL) {
-
-        throw new Error("AI service is not configured");
-    }
-
-    const response = await fetch(process.env.AI_API_URL, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${process.env.AI_API_KEY}`
-        },
-        body: JSON.stringify({
-            model: process.env.AI_MODEL,
-            messages: messages
-        }),
-        signal: AbortSignal.timeout(30000)
-    });
-
-    if (!response.ok) {
-        throw new Error("AI service request failed");
-    }
-
-    const data = await response.json();
-    const reply = data.choices?.[0]?.message?.content;
-
-    if (typeof reply !== "string") {
-        throw new Error("Invalid AI response");
-    }
-
-    return reply;
-}
-
-// CHATBOT
-
-router.post("/chat", async (req, res) => {
-
-    try {
-
-        const messages = req.body.messages;
-
-        if (!Array.isArray(messages) ||
-            messages.length === 0 ||
-            messages.length > 10 ||
-            messages.some(m =>
-                !m ||
-                !["user", "assistant"].includes(m.role) ||
-                typeof m.content !== "string" ||
-                m.content.length > 1000
-            )) {
-
-            return res.status(400).json({
-                message: "Invalid chat messages"
-            });
+function createAIRouter(db, infer) {
+    const router = express.Router();
+    router.use(authenticate, authorize("restaurant","ngo","volunteer"));
+    router.use(rateLimit({
+        windowMs:60000, limit:30,
+        keyGenerator: req=>String(req.user.user_id),
+        standardHeaders:"draft-8", legacyHeaders:false,
+        message:{message:"Too many AI requests. Try again in a minute."}
+    }));
+    router.post("/chat", async (req,res) => {
+        const messages = req.body?.messages;
+        if (!Array.isArray(messages) || !messages.length || messages.length>10 ||
+            messages.at(-1)?.role!=="user" || messages.some(m=>!m || !["user","assistant"].includes(m.role) ||
+                typeof m.content!=="string" || !m.content.trim() || m.content.length>1000)) {
+            return res.status(400).json({message:"Invalid chat messages"});
         }
-
-        const reply = await callAI([
-            {
-                role: "system",
-                content: `You are the FoodRescue AI assistant.
-                Explain restaurant donations, NGO claims,
-                volunteer dashboards and food waste reduction.
-                Keep responses short and friendly.
-                Never request personal information.
-                Never arrange real-world meetings.
-                Never certify that food is safe to consume.
-                Do not invent donation records.
-                If unsure, say so.`
-            },
-            ...messages.map(m => ({
-                role: m.role,
-                content: m.content
-            }))
-        ]);
-
-        res.json({ reply });
-
-    } catch (error) {
-
-        console.error("AI chat failed");
-
-        res.status(503).json({
-            reply: "AI assistant is currently unavailable."
-        });
-    }
-});
-
-// FOOD IMAGE RECOGNITION
-
-const categories = [
-    "Cooked meal",
-    "Bakery",
-    "Fruits & vegetables",
-    "Dairy",
-    "Snacks",
-    "Beverages",
-    "Other"
-];
-
-router.post(
-    "/analyze-image",
-    authorize("restaurant"),
-    async (req, res) => {
-
         try {
-
-            const { image, mediaType } = req.body;
-
-            const allowedTypes = [
-                "image/jpeg",
-                "image/png",
-                "image/webp"
-            ];
-
-            if (
-                typeof image !== "string" ||
-                image.length > 4000000 ||
-                !/^[A-Za-z0-9+/]+={0,2}$/.test(image) ||
-                !allowedTypes.includes(mediaType)
-            ) {
-
-                return res.status(400).json({
-                    message: "Invalid or oversized image"
-                });
-            }
-
-            const reply = await callAI([
-                {
-                    role: "user",
-                    content: [
-                        {
-                            type: "text",
-                            text: `Suggest the food name and category.
-                            Return only JSON with name and category.
-                            Categories: ${categories.join(", ")}.
-                            If uncertain, say Unknown.
-                            Do not assess food safety or freshness.`
-                        },
-                        {
-                            type: "image_url",
-                            image_url: {
-                                url: `data:${mediaType};base64,${image}`
-                            }
-                        }
-                    ]
-                }
-            ]);
-
-            const cleaned = reply
-                .replace(/^```json\s*/i, "")
-                .replace(/^```\s*/, "")
-                .replace(/\s*```$/, "")
-                .trim();
-
-            const result = JSON.parse(cleaned);
-
-            res.json({
-                name: typeof result.name === "string"
-                    ? result.name.slice(0, 150)
-                    : "Unknown",
-
-                category: categories.includes(result.category)
-                    ? result.category
-                    : "Other",
-
-                message: "AI suggestion. Please verify before submitting."
-            });
-
-        } catch (error) {
-
-            console.error("AI image analysis failed");
-
-            res.status(503).json({
-                message: "Image recognition is currently unavailable."
-            });
+            res.json(await infer("chat",{messages:messages.map(({role,content})=>({role,content}))}));
+        } catch {
+            res.status(503).json({message:"The AI assistant is temporarily unavailable."});
         }
-    }
-);
-
-module.exports = router;
+    });
+    router.get("/analytics", async (req,res) => {
+        const days = Number(req.query.days ?? 30);
+        if (![7,14,30,90].includes(days)) return res.status(400).json({message:"Choose 7, 14, 30 or 90 days."});
+        try {
+            const data = await getAnalytics(db,days);
+            const analysis = await infer("insights",{series:data.series});
+            res.json({success:true,...data,...analysis});
+        } catch (err) {
+            console.error("Analytics request failed:",err.code || err.name);
+            res.status(503).json({message:"Unable to load analytics right now."});
+        }
+    });
+    router.post("/chart-intent", async (req,res) => {
+        const prompt = req.body?.prompt;
+        if (typeof prompt!=="string" || !prompt.trim() || prompt.length>300) return res.status(400).json({message:"Enter a chart request up to 300 characters."});
+        try {
+            res.json(await infer("chart-intent",{prompt}));
+        } catch {
+            res.status(503).json({message:"Unable to interpret your chart request."});
+        }
+    });
+    // Old image endpoint is retired; photos are now analyzed in the user's browser.
+    // This prevents unnecessary transfers of photographs and removes the upstream key dependency.
+    router.post("/analyze-image", authorize("restaurant"), (req,res)=>res.status(410).json({message:"Refresh the dashboard to use the new private, browser-based photo classifier."}));
+    return router;
+}
+module.exports = { createAIRouter };

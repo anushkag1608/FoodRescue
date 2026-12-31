@@ -2,8 +2,7 @@
 
     const history = [];
 
-    const API_URL =
-        "https://foodrescue-vl2q.onrender.com/api/ai";
+    const API_URL = window.FOODRESCUE_API_BASE + "/ai";
 
     const toggle = document.getElementById("chatToggle");
     const box = document.getElementById("chatBox");
@@ -20,7 +19,9 @@
     input.maxLength = 1000;
 
     toggle.addEventListener("click", function () {
-        box.classList.toggle("open");
+        const open = box.classList.toggle("open");
+        toggle.setAttribute("aria-expanded", String(open));
+        if (open) input.focus();
     });
 
     function addMessage(text, who) {
@@ -37,9 +38,13 @@
     }
 
     addMessage(
-        "Hi! I am RescueBot, your FoodRescue AI assistant. How can I help you?",
+        "Hi! Ask me about donations, NGO claims, volunteer pickups, food recognition or impact charts.",
         "bot"
     );
+
+    for (const prompt of box.querySelectorAll("[data-question]")) {
+        prompt.addEventListener("click", () => { if (!busy) { input.value = prompt.dataset.question; form.requestSubmit(); } });
+    }
 
     form.addEventListener("submit", async function (event) {
 
@@ -82,6 +87,7 @@
             const res = await fetch(`${API_URL}/chat`, {
 
                 method: "POST",
+                signal: AbortSignal.timeout(25000),
 
                 headers: {
                     "Content-Type": "application/json",

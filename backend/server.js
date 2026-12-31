@@ -9,7 +9,8 @@ const authRoutes = require("./auth");
 const foodRoutes = require("./food");
 const claimRoutes = require("./claims");
 const pickupRoutes = require("./pickups");
-const aiRoutes = require("./ai");
+const { createAIRouter } = require("./ai");
+const { startLocalAI } = require("./local-ai-api");
 const app = express();
 
 
@@ -27,7 +28,6 @@ app.use(cors({
     origin: allowedOrigins
 }));
 
-app.use("/api/ai", express.json({ limit: "5mb" }));
 app.use(express.json());
 
 // ==========================================
@@ -68,7 +68,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/food", foodRoutes);
 app.use("/api/claims", claimRoutes);
 app.use("/api/pickups", pickupRoutes);
-app.use("/api/ai", aiRoutes);
+
 
 // ==========================================
 // HEALTH CHECK
@@ -158,6 +158,10 @@ async function startServer() {
         await db.query("SELECT 1");
 
         console.log("MySQL connected successfully!");
+
+        const localAI = await startLocalAI();
+        app.use("/api/ai", createAIRouter(db, localAI.infer));
+        console.log("FoodRescue private model API ready");
 
         app.listen(PORT, () => {
 
